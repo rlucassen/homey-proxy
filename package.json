@@ -1,0 +1,18 @@
+{
+  "name": "homey-device-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A device-only Homey Web API compatible facade backed by node-homey-api.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "homey-api": "3.19.1"
+  }
+}
