@@ -2,6 +2,7 @@ import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { URL } from 'node:url';
 import { HomeyAPI } from 'homey-api';
+import { getAvdSettings, setAvdSettings } from './avd.js';
 
 const port = parsePositiveInteger(process.env.PORT, 3000);
 const maxBodyBytes = parsePositiveInteger(process.env.MAX_BODY_BYTES, 1_048_576);
@@ -190,6 +191,17 @@ async function routeDeviceRequest({ api, method, pathname, body }) {
         id,
         settings,
       }));
+    }
+
+    // GET/PUT /api/manager/devices/device/:id/avd
+    if (segments.length === 6 && segments[5] === 'avd') {
+      if (method === 'GET') return ok(await getAvdSettings(api, id));
+
+      if (method === 'PUT') {
+        requireObject(body, 'Request body');
+        requireObject(body.settings, 'settings');
+        return ok(await setAvdSettings(api, id, body.settings, body.replace === true));
+      }
     }
 
     // GET/PUT /api/manager/devices/device/:deviceId/capability/:capabilityId
