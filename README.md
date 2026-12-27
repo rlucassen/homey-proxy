@@ -22,12 +22,20 @@ HomeyAPI.createLocalAPI({
 | DELETE | `/api/manager/devices/device/:id` | `devices.deleteDevice()` |
 | GET | `/api/manager/devices/device/:id/settings_obj` | `devices.getDeviceSettingsObj()` |
 | PUT | `/api/manager/devices/device/:id/settings` | `devices.setDeviceSettings()` |
+| GET | `/api/manager/devices/device/:id/avd` | settings of an Advanced Virtual Device |
+| PUT | `/api/manager/devices/device/:id/avd` | change those settings |
 | GET | `/api/manager/devices/device/:deviceId/capability/:capabilityId` | `devices.getCapabilityValue()` |
 | PUT | `/api/manager/devices/device/:deviceId/capability/:capabilityId` | `devices.setCapabilityValue()` |
 
 Device deletion is disabled unless `ALLOW_DESTRUCTIVE_OPERATIONS=true`.
 
 Group endpoints are intentionally excluded because this service is limited to individual devices.
+
+## Advanced Virtual Devices
+
+The fields, options and icons of an AVD (app `nl.qluster-it.DeviceCapabilities`) are not in the device settings. The `avd` route reads and saves them through a repair session, like the app's own maintenance screen, and refuses any other device. The Homey API key needs the `homey.device` scope.
+
+`PUT` takes `{"settings": {"button1Name": "New name"}}` and changes only those keys. It returns `before` and the new `settings`; keep `before`, and send it back with `"replace": true` to undo. Changing a field's type or icon gives it another capability id, which breaks flows that use the field. The app hides errors per field, so check the device's capabilities afterwards.
 
 ## Start
 

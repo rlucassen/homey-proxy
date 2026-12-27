@@ -12,7 +12,7 @@ ENV PORT=3000
 RUN addgroup -S app && adduser -S -G app app
 
 COPY --from=dependencies /app/node_modules ./node_modules
-COPY package.json server.js ./
+COPY package.json server.js avd.js ./
 
 USER app
 EXPOSE 3000
