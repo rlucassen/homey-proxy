@@ -24,6 +24,7 @@ HomeyAPI.createLocalAPI({
 | PUT | `/api/manager/devices/device/:id/settings` | `devices.setDeviceSettings()` |
 | GET | `/api/manager/devices/device/:id/avd` | settings of an Advanced Virtual Device |
 | PUT | `/api/manager/devices/device/:id/avd` | change those settings |
+| POST | `/api/manager/devices/avd` | add an Advanced Virtual Device |
 | GET | `/api/manager/devices/device/:deviceId/capability/:capabilityId` | `devices.getCapabilityValue()` |
 | PUT | `/api/manager/devices/device/:deviceId/capability/:capabilityId` | `devices.setCapabilityValue()` |
 
@@ -36,6 +37,8 @@ Group endpoints are intentionally excluded because this service is limited to in
 The fields, options and icons of an AVD (app `nl.qluster-it.DeviceCapabilities`) are not in the device settings. The `avd` route reads and saves them through a repair session, like the app's own maintenance screen, and refuses any other device. The Homey API key needs the `homey.device` scope.
 
 `PUT` takes `{"settings": {"button1Name": "New name"}}` and changes only those keys. It returns `before` and the new `settings`; keep `before`, and send it back with `"replace": true` to undo. Changing a field's type or icon gives it another capability id, which breaks flows that use the field. The app hides errors per field, so check the device's capabilities afterwards.
+
+`POST /api/manager/devices/avd` takes `{"name": "…", "zone": "<zone id>", "icon": "Other/measure_humidity.svg"}` (`icon` is one of the app's own icons, as folder and file) and returns the new device's `id`. It has no fields yet: add them with `PUT`. A name that another AVD already has gives a 409.
 
 ## Start
 
