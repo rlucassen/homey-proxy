@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAvdSettings, setAvdSettings } from './avd.js';
+import { createAvd, getAvdSettings, setAvdSettings } from './avd.js';
 
 const DRIVER = 'homey:app:nl.qluster-it.DeviceCapabilities:virtualdevice';
 
@@ -65,4 +65,32 @@ test('closes the session after a failed save, and takes turns', async () => {
   assert.equal(api.state.open, 0);
   await Promise.all([getAvdSettings(api, 'x'), getAvdSettings(api, 'x')]);
   assert.equal(api.state.most, 1);
+});
+
+function fakePairing() {
+  const api = fakeHomey();
+  const devices = { a: { id: 'a', name: 'Old', driverId: DRIVER, zone: 'z' } };
+  api.devices.getDevices = async () => devices;
+  api.drivers.emitPairingEvent = async ({ event, data }) => event === 'virtualdeviceicons_load'
+    ? { defaultIcons: { Other: { icons: ['Other/drop.svg'] } } }
+    : { name: data.name, data: { id: 'DeviceCapabilityVirtualDevice_2' }, icon: 'path.svg' };
+  api.drivers.createPairSessionDevice = async ({ device }) => {
+    devices.b = { id: 'b', driverId: DRIVER, ...device };
+  };
+  return { api, devices };
+}
+
+test('creates a device with a name, zone and icon', async () => {
+  const { api, devices } = fakePairing();
+  assert.deepEqual(await createAvd(api, { name: 'New', zone: 'z', icon: 'Other/drop.svg' }), { id: 'b', name: 'New', zone: 'z' });
+  assert.equal(devices.b.icon, 'path.svg');
+  assert.equal(api.state.open, 0);
+});
+
+test('creates nothing with a name that exists or an unknown icon', async () => {
+  const { api, devices } = fakePairing();
+  await assert.rejects(createAvd(api, { name: 'Old', zone: 'z', icon: 'Other/drop.svg' }), { statusCode: 409 });
+  await assert.rejects(createAvd(api, { name: 'New', zone: 'z', icon: 'x.svg' }), { statusCode: 400 });
+  assert.deepEqual(Object.keys(devices), ['a']);
+  assert.equal(api.state.open, 0);
 });

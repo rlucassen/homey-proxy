@@ -2,7 +2,7 @@ import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { URL } from 'node:url';
 import { HomeyAPI } from 'homey-api';
-import { getAvdSettings, setAvdSettings } from './avd.js';
+import { createAvd, getAvdSettings, setAvdSettings } from './avd.js';
 
 const port = parsePositiveInteger(process.env.PORT, 3000);
 const maxBodyBytes = parsePositiveInteger(process.env.MAX_BODY_BYTES, 1_048_576);
@@ -138,6 +138,16 @@ async function routeDeviceRequest({ api, method, pathname, body }) {
     matches(segments, ['api', 'manager', 'devices', 'device'])
   ) {
     return ok(await api.devices.getDevices());
+  }
+
+  // POST /api/manager/devices/avd
+  if (
+    method === 'POST' &&
+    matches(segments, ['api', 'manager', 'devices', 'avd'])
+  ) {
+    requireObject(body, 'Request body');
+    for (const key of ['name', 'zone', 'icon']) requireText(body[key], key);
+    return ok(await createAvd(api, body));
   }
 
   // Remaining routes start with /api/manager/devices/device/:id
@@ -335,6 +345,12 @@ function matches(actual, expected) {
 function requireObject(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw httpError(400, `${label} must be a JSON object.`);
+  }
+}
+
+function requireText(value, label) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw httpError(400, `${label} must be a non-empty string.`);
   }
 }
 
